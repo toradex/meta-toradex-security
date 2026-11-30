@@ -22,18 +22,6 @@ def target_hsse(d):
            bb.utils.to_boolean(d.getVar('TDX_K3_SECBOOT_TARGET_HSSE_DEVICE'))
 SYSFW_SUFFIX := "${@'hs' if target_hsse(d) else 'hs-fs'}"
 
-# Sanity check:
-addhandler validate_k3_secboot_variables
-validate_k3_secboot_variables[eventmask] = "bb.event.SanityCheck"
-python validate_k3_secboot_variables() {
-    # Check use of old variables:
-    if e.data.getVar('TDX_K3_HSSE_ENABLE') or e.data.getVar('TDX_K3_HSSE_KEY_DIR'):
-        bb.fatal('Variables TDX_K3_HSSE_ENABLE and TDX_K3_HSSE_KEY_DIR no longer exist; '
-                 'please review your configuration. Check the documentation for the new '
-                 'variables TDX_K3_SECBOOT_ENABLE, TDX_K3_SECBOOT_KEY_DIR and '
-                 'TDX_K3_SECBOOT_TARGET_HSSE_DEVICE.')
-}
-
 # Informational messages:
 addhandler show_tdx_signed_warnings
 show_tdx_signed_warnings[eventmask] = "bb.event.BuildCompleted"
