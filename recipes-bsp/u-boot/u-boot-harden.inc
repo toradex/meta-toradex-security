@@ -51,30 +51,30 @@ SRC_URI:append = "\
 
 # Default values for the various whitelist categories; these can be overriden by
 # other layers without impacting the final user-overridable variables below.
-TDX_SECBOOT_WL_ALLOW_OPEN_CATEG_DEFAULT ?= ""
-TDX_SECBOOT_WL_ALLOW_CLOSED_CATEG_DEFAULT ?= ""
-TDX_SECBOOT_WL_DENY_OPEN_CATEG_DEFAULT ?= ""
-TDX_SECBOOT_WL_DENY_CLOSED_CATEG_DEFAULT ?= ""
-TDX_SECBOOT_WL_NEEDED_CATEG_DEFAULT ?= ""
+TDX_UBOOT_HARDENING_WL_ALLOW_OPEN_CATEG_DEFAULT ?= ""
+TDX_UBOOT_HARDENING_WL_ALLOW_CLOSED_CATEG_DEFAULT ?= ""
+TDX_UBOOT_HARDENING_WL_DENY_OPEN_CATEG_DEFAULT ?= ""
+TDX_UBOOT_HARDENING_WL_DENY_CLOSED_CATEG_DEFAULT ?= ""
+TDX_UBOOT_HARDENING_WL_NEEDED_CATEG_DEFAULT ?= ""
 
 # User-overridable command categories for the whitelist feature; when empty the
 # default set in the code (U-Boot will be used).
-TDX_SECBOOT_WL_ALLOW_OPEN_CATEG ?= "${TDX_SECBOOT_WL_ALLOW_OPEN_CATEG_DEFAULT}"
-TDX_SECBOOT_WL_ALLOW_CLOSED_CATEG ?= "${TDX_SECBOOT_WL_ALLOW_CLOSED_CATEG_DEFAULT}"
-TDX_SECBOOT_WL_DENY_OPEN_CATEG ?= "${TDX_SECBOOT_WL_DENY_OPEN_CATEG_DEFAULT}"
-TDX_SECBOOT_WL_DENY_CLOSED_CATEG ?= "${TDX_SECBOOT_WL_DENY_CLOSED_CATEG_DEFAULT}"
-TDX_SECBOOT_WL_NEEDED_CATEG ?= "${TDX_SECBOOT_WL_NEEDED_CATEG_DEFAULT}"
+TDX_UBOOT_HARDENING_WL_ALLOW_OPEN_CATEG ?= "${TDX_UBOOT_HARDENING_WL_ALLOW_OPEN_CATEG_DEFAULT}"
+TDX_UBOOT_HARDENING_WL_ALLOW_CLOSED_CATEG ?= "${TDX_UBOOT_HARDENING_WL_ALLOW_CLOSED_CATEG_DEFAULT}"
+TDX_UBOOT_HARDENING_WL_DENY_OPEN_CATEG ?= "${TDX_UBOOT_HARDENING_WL_DENY_OPEN_CATEG_DEFAULT}"
+TDX_UBOOT_HARDENING_WL_DENY_CLOSED_CATEG ?= "${TDX_UBOOT_HARDENING_WL_DENY_CLOSED_CATEG_DEFAULT}"
+TDX_UBOOT_HARDENING_WL_NEEDED_CATEG ?= "${TDX_UBOOT_HARDENING_WL_NEEDED_CATEG_DEFAULT}"
 # TODO: Consider new variable to configure 'enable-cli-when-closed' property.
 
 inherit cml1
 
-TDX_SECBOOT_DEVICE_TREE_INCLUDES = "tdx-secboot.dtsi"
+TDX_UBOOT_HARDENING_DEVICE_TREE_INCLUDES = "tdx-secboot.dtsi"
 
 do_patch[postfuncs] += "amend_secboot_dtsi"
 amend_secboot_dtsi_cell_prop() {
     prop="$1"
     value="$2"
-    dtsi="${S}/arch/arm/dts/${TDX_SECBOOT_DEVICE_TREE_INCLUDES}"
+    dtsi="${S}/arch/arm/dts/${TDX_UBOOT_HARDENING_DEVICE_TREE_INCLUDES}"
 
     if ! grep -q "${prop} = <.*>" "${dtsi}"; then
         bbwarn "Property '${prop}' will not be honored because it is not present in '${dtsi}'"
@@ -86,29 +86,29 @@ amend_secboot_dtsi_cell_prop() {
 }
 
 amend_secboot_dtsi() {
-    if [ -n "${TDX_SECBOOT_WL_ALLOW_OPEN_CATEG}" ]; then
+    if [ -n "${TDX_UBOOT_HARDENING_WL_ALLOW_OPEN_CATEG}" ]; then
         amend_secboot_dtsi_cell_prop \
-	    "allow-open" "${TDX_SECBOOT_WL_ALLOW_OPEN_CATEG}"
+	    "allow-open" "${TDX_UBOOT_HARDENING_WL_ALLOW_OPEN_CATEG}"
     fi
 
-    if [ -n "${TDX_SECBOOT_WL_ALLOW_CLOSED_CATEG}" ]; then
+    if [ -n "${TDX_UBOOT_HARDENING_WL_ALLOW_CLOSED_CATEG}" ]; then
         amend_secboot_dtsi_cell_prop \
-	    "allow-closed" "${TDX_SECBOOT_WL_ALLOW_CLOSED_CATEG}"
+	    "allow-closed" "${TDX_UBOOT_HARDENING_WL_ALLOW_CLOSED_CATEG}"
     fi
 
-    if [ -n "${TDX_SECBOOT_WL_DENY_OPEN_CATEG}" ]; then
+    if [ -n "${TDX_UBOOT_HARDENING_WL_DENY_OPEN_CATEG}" ]; then
         amend_secboot_dtsi_cell_prop \
-	    "deny-open" "${TDX_SECBOOT_WL_DENY_OPEN_CATEG}"
+	    "deny-open" "${TDX_UBOOT_HARDENING_WL_DENY_OPEN_CATEG}"
     fi
 
-    if [ -n "${TDX_SECBOOT_WL_DENY_CLOSED_CATEG}" ]; then
+    if [ -n "${TDX_UBOOT_HARDENING_WL_DENY_CLOSED_CATEG}" ]; then
         amend_secboot_dtsi_cell_prop \
-	    "deny-closed" "${TDX_SECBOOT_WL_DENY_CLOSED_CATEG}"
+	    "deny-closed" "${TDX_UBOOT_HARDENING_WL_DENY_CLOSED_CATEG}"
     fi
 
-    if [ -n "${TDX_SECBOOT_WL_NEEDED_CATEG}" ]; then
+    if [ -n "${TDX_UBOOT_HARDENING_WL_NEEDED_CATEG}" ]; then
         amend_secboot_dtsi_cell_prop \
-	    "needed" "${TDX_SECBOOT_WL_NEEDED_CATEG}"
+	    "needed" "${TDX_UBOOT_HARDENING_WL_NEEDED_CATEG}"
     fi
 }
 
@@ -144,7 +144,7 @@ _make_dt_includes_fragment() {
 
     # Append the desired includes:
     [ -n "${incs}" ] && incs="${incs} "
-    incs="${incs}${TDX_SECBOOT_DEVICE_TREE_INCLUDES}"
+    incs="${incs}${TDX_UBOOT_HARDENING_DEVICE_TREE_INCLUDES}"
 
     bbdebug 1 "Updated value of CONFIG_DEVICE_TREE_INCLUDES='${incs}'"
     bbdebug 1 "Writing fragment file into '${frag_file}'"
@@ -173,9 +173,9 @@ extend_device_tree_includes() {
     cml1_do_configure
 }
 
-TDX_CHECK_UNSUPP_BOOTMETH ?= "1"
+TDX_UBOOT_HARDENING_CHECK_UNSUPP_BOOTMETH ?= "1"
 do_configure[postfuncs] += "\
-    ${@oe.utils.conditional('TDX_CHECK_UNSUPP_BOOTMETH', '1', 'check_dotconfig_compat_all', '', d)} \
+    ${@oe.utils.conditional('TDX_UBOOT_HARDENING_CHECK_UNSUPP_BOOTMETH', '1', 'check_dotconfig_compat_all', '', d)} \
 "
 check_dotconfig_compat_all() {
     if [ -n "${UBOOT_CONFIG}" ]; then
@@ -220,46 +220,46 @@ check_dotconfig_compat() {
     fi
 }
 
-TDX_DISABLE_UNSUPP_BOOTMETH ?= "1"
+TDX_UBOOT_HARDENING_DISABLE_UNSUPP_BOOTMETH ?= "1"
 SRC_URI:append = "\
-    ${@oe.utils.conditional('TDX_DISABLE_UNSUPP_BOOTMETH', '1', 'file://disable-bootmeths.cfg', '', d)} \
+    ${@oe.utils.conditional('TDX_UBOOT_HARDENING_DISABLE_UNSUPP_BOOTMETH', '1', 'file://disable-bootmeths.cfg', '', d)} \
 "
 
-CP_PROT_SUPPORTED ?= "0"
-CP_PROT_SUPPORTED:apalis-imx6 ?= "1"
-CP_PROT_SUPPORTED:colibri-imx6 ?= "1"
-CP_PROT_SUPPORTED:colibri-imx6ull ?= "1"
-CP_PROT_SUPPORTED:colibri-imx6ull-emmc ?= "1"
-CP_PROT_SUPPORTED:colibri-imx7 ?= "1"
-CP_PROT_SUPPORTED:colibri-imx7-emmc ?= "1"
-CP_PROT_SUPPORTED:verdin-imx8mm ?= "1"
-CP_PROT_SUPPORTED:verdin-imx8mp ?= "1"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED ?= "0"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED:apalis-imx6 ?= "1"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED:colibri-imx6 ?= "1"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED:colibri-imx6ull ?= "1"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED:colibri-imx6ull-emmc ?= "1"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED:colibri-imx7 ?= "1"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED:colibri-imx7-emmc ?= "1"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED:verdin-imx8mm ?= "1"
+TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED:verdin-imx8mp ?= "1"
 
-FB_PROT_SUPPORTED ?= "0"
-FB_PROT_SUPPORTED:apalis-imx6 ?= "1"
-FB_PROT_SUPPORTED:colibri-imx6 ?= "1"
-FB_PROT_SUPPORTED:colibri-imx6ull ?= "1"
-FB_PROT_SUPPORTED:colibri-imx6ull-emmc ?= "1"
-FB_PROT_SUPPORTED:colibri-imx7 ?= "1"
-FB_PROT_SUPPORTED:colibri-imx7-emmc ?= "1"
-FB_PROT_SUPPORTED:verdin-imx8mm ?= "1"
-FB_PROT_SUPPORTED:verdin-imx8mp ?= "1"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED ?= "0"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED:apalis-imx6 ?= "1"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED:colibri-imx6 ?= "1"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED:colibri-imx6ull ?= "1"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED:colibri-imx6ull-emmc ?= "1"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED:colibri-imx7 ?= "1"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED:colibri-imx7-emmc ?= "1"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED:verdin-imx8mm ?= "1"
+TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED:verdin-imx8mp ?= "1"
 
 do_compile:prepend() {
     if [ "${TDX_UBOOT_HARDENING_ENABLE_DBG}" != "0" ]; then
         bbwarn 'Debugging of the hardening feature is enabled; be sure to disable it for production.'
     fi
     if [ "${TDX_UBOOT_HARDENING_ENABLE_CP_PROT}" != "0" ]; then
-        if [ "${CP_PROT_SUPPORTED}" != "1" ]; then
+        if [ "${TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED}" != "1" ]; then
             bbfatal '"cp" command protection is not supported/tested on the current machine' \
-                    '(set CP_PROT_SUPPORTED="1" to bypass this error check at your own risk).'
+                    '(set TDX_UBOOT_HARDENING_CP_PROT_SUPPORTED="1" to bypass this error check at your own risk).'
         fi
         bbwarn 'Hardening of the "cp" command is enabled; do this only when strictly required.'
     fi
     if [ "${TDX_UBOOT_HARDENING_ENABLE_FB_PROT}" != "0" ]; then
-        if [ "${FB_PROT_SUPPORTED}" != "1" ]; then
+        if [ "${TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED}" != "1" ]; then
             bbfatal 'Fastboot protection is not supported/tested on the current machine' \
-                    '(set FB_PROT_SUPPORTED="1" to bypass this error check at your own risk).'
+                    '(set TDX_UBOOT_HARDENING_FB_PROT_SUPPORTED="1" to bypass this error check at your own risk).'
         fi
         bbwarn 'Hardening of Fastboot is enabled; do this only when strictly required.'
     fi

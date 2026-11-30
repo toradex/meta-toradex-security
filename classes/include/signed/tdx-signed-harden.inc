@@ -41,32 +41,32 @@ TDX_UBOOT_HARDENING_ENABLE_FB_PROT ?= "0"
 # the "bootargs" environment variable at runtime (by U-Boot).
 #
 # Per-machine default bootargs for BSP images:
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT ?= ""
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:apalis-imx6 ?= "ro rootwait console=tty1 console=ttymxc0,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:colibri-imx6 ?= "ro rootwait console=tty1 console=ttymxc0,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:colibri-imx6ull-emmc ?= "ro rootwait console=tty1 console=ttymxc0,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:colibri-imx7-emmc ?= "ro rootwait console=tty1 console=ttymxc0,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:apalis-imx8 ?= "ro rootwait console=tty1 console=ttyLP1,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:verdin-imx8mm ?= "ro rootwait console=tty1 console=ttymxc0,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:verdin-imx8mp ?= "ro rootwait console=tty1 console=ttymxc2,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:colibri-imx8x ?= "ro rootwait console=tty1 console=ttyLP3,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:verdin-am62 ?= "ro rootwait console=tty1 console=ttyS2,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:verdin-am62p ?= "ro rootwait console=tty1 console=ttyS2,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:aquila-am69 ?= "ro rootwait console=tty1 console=ttyS2,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:toradex-smarc-imx95 ?= "ro rootwait console=tty1 console=ttyLP1,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:toradex-smarc-imx8mp ?= "ro rootwait console=tty1 console=ttymxc1,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:verdin-imx95 ?= "ro rootwait console=tty1 console=ttyLP2,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:aquila-imx95 ?= "ro rootwait console=tty1 console=ttyLP2,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:lino-imx93 ?= "ro rootwait console=tty1 console=ttyLP2,115200"
-TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT:toradex-osm-imx93 ?= "ro rootwait console=tty1 console=ttyLP2,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT ?= ""
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:apalis-imx6 ?= "ro rootwait console=tty1 console=ttymxc0,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:colibri-imx6 ?= "ro rootwait console=tty1 console=ttymxc0,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:colibri-imx6ull-emmc ?= "ro rootwait console=tty1 console=ttymxc0,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:colibri-imx7-emmc ?= "ro rootwait console=tty1 console=ttymxc0,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:apalis-imx8 ?= "ro rootwait console=tty1 console=ttyLP1,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:verdin-imx8mm ?= "ro rootwait console=tty1 console=ttymxc0,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:verdin-imx8mp ?= "ro rootwait console=tty1 console=ttymxc2,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:colibri-imx8x ?= "ro rootwait console=tty1 console=ttyLP3,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:verdin-am62 ?= "ro rootwait console=tty1 console=ttyS2,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:verdin-am62p ?= "ro rootwait console=tty1 console=ttyS2,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:aquila-am69 ?= "ro rootwait console=tty1 console=ttyS2,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:toradex-smarc-imx95 ?= "ro rootwait console=tty1 console=ttyLP1,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:toradex-smarc-imx8mp ?= "ro rootwait console=tty1 console=ttymxc1,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:verdin-imx95 ?= "ro rootwait console=tty1 console=ttyLP2,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:aquila-imx95 ?= "ro rootwait console=tty1 console=ttyLP2,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:lino-imx93 ?= "ro rootwait console=tty1 console=ttyLP2,115200"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT:toradex-osm-imx93 ?= "ro rootwait console=tty1 console=ttyLP2,115200"
 # Bootargs for BSP images; users should override this one when needed:
-TDX_SECBOOT_REQUIRED_BOOTARGS ?= "${TDX_SECBOOT_REQUIRED_BOOTARGS_DEFAULT}"
+TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS ?= "${TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS_DEFAULT}"
 
 # Name of the overlay file (without extension) that will contain the fixed part
 # of the kernel command line, stored inside the FIT image. It must not match
 # TDX_KERNEL_DEVICETREE_PREFIX, or the BSP would also add it to KERNEL_DEVICETREE,
 # listing it twice (which breaks the FIT build)
-TDX_SECBOOT_KARGS_OVERLAY = "${MACHINE}-secboot-kargs_overlay"
+TDX_UBOOT_HARDENING_KARGS_OVERLAY = "${MACHINE}-secboot-kargs_overlay"
 
 # The overlay is generated in the kernel tree, so build it from there
-KERNEL_DEVICETREE:append = "${@oe.utils.conditional('TDX_UBOOT_HARDENING_ENABLE', '1', ' ${KERNEL_DTB_PREFIX}${TDX_SECBOOT_KARGS_OVERLAY}.dtbo', '', d)}"
+KERNEL_DEVICETREE:append = "${@oe.utils.conditional('TDX_UBOOT_HARDENING_ENABLE', '1', ' ${KERNEL_DTB_PREFIX}${TDX_UBOOT_HARDENING_KARGS_OVERLAY}.dtbo', '', d)}"

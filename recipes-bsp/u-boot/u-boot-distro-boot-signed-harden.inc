@@ -9,21 +9,21 @@
 # for Toradex BSP Reference images, this is done by the u-boot-distro-boot
 # recipe provided by layer meta-toradex-bsp-common.
 #
-FITCONF_FDT_OVERLAYS .= "${@oe.utils.conditional('TDX_UBOOT_HARDENING_ENABLE', '1', '#conf-${DTB_PREFIX}${TDX_SECBOOT_KARGS_OVERLAY}.dtbo', '', d)}"
+FITCONF_FDT_OVERLAYS .= "${@oe.utils.conditional('TDX_UBOOT_HARDENING_ENABLE', '1', '#conf-${DTB_PREFIX}${TDX_UBOOT_HARDENING_KARGS_OVERLAY}.dtbo', '', d)}"
 
 # Whether or not to amend the boot script (this only works with the Toradex-
 # provided boot script for BSP images); users utilizing a custom boot script
 # would likely set this variable to "0".
-TDX_AMEND_BOOT_SCRIPT ?= "${TDX_UBOOT_HARDENING_ENABLE}"
+TDX_UBOOT_HARDENING_AMEND_BOOT_SCRIPT ?= "${TDX_UBOOT_HARDENING_ENABLE}"
 
 # Variables controlling the individual amendments:
-TDX_AMEND_CONSOLE_ARGUMENT ?= "${TDX_AMEND_BOOT_SCRIPT}"
-TDX_AMEND_ROOT_ARGUMENT ?= "${TDX_AMEND_BOOT_SCRIPT}"
+TDX_UBOOT_HARDENING_AMEND_CONSOLE_ARGUMENT ?= "${TDX_UBOOT_HARDENING_AMEND_BOOT_SCRIPT}"
+TDX_UBOOT_HARDENING_AMEND_ROOT_ARGUMENT ?= "${TDX_UBOOT_HARDENING_AMEND_BOOT_SCRIPT}"
 
 # Whether the baudrate is missing from the U-Boot console environment variable.
 # When it is missing we append the baudrate variable into the console one when
 # amending the boot script.
-CONSOLE_BAUDRATE_MISSING ?= "1"
+TDX_UBOOT_HARDENING_CONSOLE_BAUDRATE_MISSING ?= "1"
 
 amend_console_argument() {
     # Look for a block like this:
@@ -51,7 +51,7 @@ amend_console_argument() {
         bbfatal "Amendments to bootscript must be reviewed: block setting the 'console' variable has changed."
     fi
 
-    if [ "${CONSOLE_BAUDRATE_MISSING}" = "1" ]; then
+    if [ "${TDX_UBOOT_HARDENING_CONSOLE_BAUDRATE_MISSING}" = "1" ]; then
         sed -e '/^# Set console baudrate only when required/ {s/^.*$/env set console "\${console},\${baudrate}"/p;N;N;N;N;d;}' \
             -i boot.cmd
     else
@@ -113,11 +113,11 @@ amend_root_argument() {
 }
 
 do_compile:append() {
-    if [ "${TDX_AMEND_CONSOLE_ARGUMENT}" = "1" ]; then
+    if [ "${TDX_UBOOT_HARDENING_AMEND_CONSOLE_ARGUMENT}" = "1" ]; then
         bbdebug 1 "Amending console argument in boot script..."
         amend_console_argument
     fi
-    if [ "${TDX_AMEND_ROOT_ARGUMENT}" = "1" ]; then
+    if [ "${TDX_UBOOT_HARDENING_AMEND_ROOT_ARGUMENT}" = "1" ]; then
         bbdebug 1 "Amending root argument in boot script..."
         amend_root_argument
     fi
