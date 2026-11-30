@@ -9,7 +9,7 @@ TDX_K3_SECBOOT_KEY_DIR ?= "${TOPDIR}/keys/ti"
 
 # Whether to show warnings about the generated image with regards to
 # variable TDX_K3_SECBOOT_TARGET_HSSE_DEVICE:
-TDX_K3_SUPPRESS_HSSE_WARNINGS ?= "0"
+TDX_K3_SECBOOT_SUPPRESS_HSSE_WARNINGS ?= "0"
 
 # Whether to generate the bootloader signing certificates reproducibly, so that
 # two builds of the same sources produce byte-identical tiboot3.bin, tispl.bin
@@ -38,7 +38,7 @@ python validate_k3_secboot_variables() {
 addhandler show_tdx_signed_warnings
 show_tdx_signed_warnings[eventmask] = "bb.event.BuildCompleted"
 python show_tdx_signed_warnings() {
-    if not bb.utils.to_boolean(e.data.getVar('TDX_K3_SUPPRESS_HSSE_WARNINGS')):
+    if not bb.utils.to_boolean(e.data.getVar('TDX_K3_SECBOOT_SUPPRESS_HSSE_WARNINGS')):
         if bb.utils.to_boolean(e.data.getVar('TDX_K3_SECBOOT_TARGET_HSSE_DEVICE')):
             bb.warnonce(
                 'With the current value of TDX_K3_SECBOOT_TARGET_HSSE_DEVICE, '
