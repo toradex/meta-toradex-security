@@ -17,9 +17,9 @@ TDX_ENC_KEY_BACKEND:mx8-generic-bsp ?= "caam"
 # This variable selects the dm-crypt cipher preset (algorithm, key size and IV mode)
 # WARNING: changing this on an already-encrypted device will make data unrecoverable
 # Available options:
-#    aes-cbc -> AES-CBC with plain IV  (default, kept for backward compatibility)
-#    aes-xts -> AES-XTS with plain64 IV (recommended for new deployments)
-TDX_ENC_CIPHER ?= "aes-cbc"
+#    aes-xts -> AES-XTS with plain64 IV
+#    aes-cbc -> AES-CBC with plain IV
+TDX_ENC_CIPHER ?= "aes-xts"
 
 # Encryption key blob location
 # This variable defines where the encrypted key will be stored
@@ -44,9 +44,11 @@ TDX_ENC_STORAGE_TYPE ?= "partition"
 # Partition to be encrypted (e.g. /dev/sda1)
 TDX_ENC_STORAGE_LOCATION ?= ""
 
-# Number of blocks to reserve from the partition to be encrypted
-# Useful in case one needs a storage location to save data in raw
-# mode, outside the dm-drypt partition
+# Number of 512-byte blocks reserved at the end of the partition, outside
+# the dm-crypt mapping, where the key blob is stored when the key location
+# is the partition. 0 selects the size automatically (1 block with aes-cbc,
+# 4 blocks with aes-xts). The value defines the layout of the partition, so
+# it must not change once the device is encrypted.
 TDX_ENC_STORAGE_RESERVE ?= "0"
 
 # Defines where the encrypted storage will be mounted

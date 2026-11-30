@@ -82,12 +82,12 @@ A few additional variables are available to customize the behavior of the data-a
 | Variable | Description | Default value |
 | :------- | :---------- | :------------ |
 | `TDX_ENC_KEY_BACKEND` | Backend used to manage the encryption key. Allowed values: `caam`, `tpm`, `tee` or `cleartext`. If configured with `caam`, it will use Trusted Keys backed by the CAAM device (available on NXP iMX-based SoMs). If configured with `tpm`, it will use Trusted Keys backed by a TPM device (availability depends on the hardware). If configured with `tee`, it will use Trusted Keys backed by a Trusted Execution Environment. If configured with `cleartext`, the encryption key will be stored in clear text in the file system (use `cleartext` only for testing purposes!) | `caam` on iMX6/7/8 based SoMs, empty otherwise |
-| `TDX_ENC_CIPHER` | Cipher preset for dm-crypt block device encryption. Allowed values: `aes-cbc` or `aes-xts`. See [Cipher selection](#cipher-selection) for details. | `aes-cbc` |
+| `TDX_ENC_CIPHER` | Cipher preset for dm-crypt block device encryption. Allowed values: `aes-xts` or `aes-cbc`. See [Cipher selection](#cipher-selection) for details. | `aes-xts` |
 | `TDX_ENC_KEY_LOCATION` | Location to store the encryption key blob. Allowed values: `filesystem` or `partition`. If configured with `filesystem`, the encryption key blob will be stored as a file in the filesystem (location defined by the `TDX_ENC_KEY_DIR` variable. If configured with `partition`, the encryption key blob will be stored in a block of the disk outside the dm-crypt partition (useful if the rootfs filesystem is read-only) | `filesystem` |
 | `TDX_ENC_KEY_DIR` | Directory to store the encryption key blob | `/var/local/private/.keys` |
 | `TDX_ENC_KEY_FILE` | File name of the encryption key blob | `tdx-enc-key.blob` |
 | `TDX_ENC_STORAGE_LOCATION` | Partition to be encrypted (e.g. `/dev/sdb1`) | Empty |
-| `TDX_ENC_STORAGE_RESERVE` | Number of blocks to reserve from the partition to be encrypted. Each block is 512-byte in size. Might be useful in case one needs a storage location to save data in raw mode, outside the dm-drypt partition. If `TDX_ENC_KEY_LOCATION` is set to `partition`, then the first reserved block is used to store the encryption key blob. | `0` |
+| `TDX_ENC_STORAGE_RESERVE` | Number of 512-byte blocks reserved at the end of the partition, outside the dm-crypt partition. If `TDX_ENC_KEY_LOCATION` is set to `partition`, the encryption key blob is stored in these blocks. The default value `0` selects the size automatically (1 block with `aes-cbc`, 4 blocks with `aes-xts`) and is the recommended setting. This value defines the layout of the partition, so it must not be changed on a device that is already encrypted. | `0` |
 | `TDX_ENC_STORAGE_MOUNTPOINT` | Directory to mount the encrypted partition | `/run/encdata` |
 | `TDX_ENC_STORAGE_MKFS_ARGS` | Extra arguments to be passed to `mkfs.ext4` when creating the filesystem on the encrypted storage | Empty |
 | `TDX_ENC_STORAGE_MOUNT_ARGS` | Extra arguments to be passed to `mount` when mounting the filesystem on the encrypted storage | Empty |
@@ -109,15 +109,15 @@ Two values are currently supported:
 | `aes-cbc` | AES-CBC | 32-byte key (AES-256) | `plain` (sector number) |
 | `aes-xts` | AES-XTS | 64-byte volume key (XTS-AES-256; two 32-byte AES keys) | `plain64` |
 
-**`aes-cbc` is the default** and is kept for backward compatibility with existing deployments.
+**`aes-xts` is the default.** XTS-AES is the industry-standard mode for storage encryption and avoids the pattern-leakage/watermarking weakness of CBC with a plain sector-number IV.
 
-**`aes-xts` is recommended for all new deployments.** XTS-AES is the industry-standard mode for storage encryption and avoids the pattern-leakage/watermarking weakness of CBC with a plain sector-number IV. To enable it:
+`aes-cbc` is still supported for devices that are already encrypted with it. Previous versions of this layer used `aes-cbc` by default, so devices encrypted with one of those versions must keep it:
 
 ```
-TDX_ENC_CIPHER = "aes-xts"
+TDX_ENC_CIPHER = "aes-cbc"
 ```
 
-> **WARNING**: Do not change `TDX_ENC_CIPHER` on a device that already contains data encrypted with the existing mapping. The new cipher configuration will not decrypt the existing ciphertext correctly. To migrate an existing device, back up the data, remove the existing encrypted state/key material used by this workflow, and allow the partition to be initialized again with the new setting.
+> **WARNING**: Do not change `TDX_ENC_CIPHER` on a device that already contains encrypted data, because the existing data cannot be decrypted with a different cipher. When the key blob is stored in the partition (`TDX_ENC_KEY_LOCATION` set to `partition`) and `TDX_ENC_STORAGE_RESERVE` is `0`, the size of the reserved area also depends on the cipher, so the key blob is no longer found after the change. A new key is then created and the partition is formatted again without any error, and all its data is lost. To migrate an existing device, back up the data, remove the existing encrypted state/key material used by this workflow, and allow the partition to be initialized again with the new setting.
 
 The dm-crypt subsystem uses the Linux kernel crypto API, so hardware-backed AES acceleration can be used transparently when the appropriate backend is available and loaded (e.g. CAAM on iMX based SoMs).
 
