@@ -9,9 +9,6 @@ DISTROOVERRIDES .= ":tdx-encrypted"
 #    tpm       -> use TPM (Trusted Platform Module)
 #    tee       -> use TEE (Trusted Execution Environment)
 TDX_ENC_KEY_BACKEND ?= ""
-TDX_ENC_KEY_BACKEND:mx6-generic-bsp ?= "caam"
-TDX_ENC_KEY_BACKEND:mx7-generic-bsp ?= "caam"
-TDX_ENC_KEY_BACKEND:mx8-generic-bsp ?= "caam"
 
 # Encryption cipher preset
 # This variable selects the dm-crypt cipher preset (algorithm, key size and IV mode)
@@ -75,11 +72,11 @@ addhandler validate_enc_parameters
 validate_enc_parameters[eventmask] = "bb.event.SanityCheck"
 python validate_enc_parameters() {
     key_backend = e.data.getVar('TDX_ENC_KEY_BACKEND')
-    if key_backend == "":
-        bb.fatal("Please set key backend provider via TDX_ENC_KEY_BACKEND.")
-    supported_key_backends = ['cleartext','caam','tpm','tee']
+    supported_key_backends = ['caam', 'tpm', 'tee', 'cleartext']
     if key_backend not in supported_key_backends:
-        bb.fatal("'%s' is invalid. Please set a valid key backend provider via TDX_ENC_KEY_BACKEND." % key_backend)
+        bb.fatal("Please set a valid encryption key backend via TDX_ENC_KEY_BACKEND. Supported: %s" % ', '.join(supported_key_backends))
+    if key_backend == "cleartext":
+        bb.warn("The 'cleartext' key backend does not protect the encryption key, and it must be used for testing purposes only!")
     if key_backend == "tpm" and 'tpm-layer' not in e.data.getVar('BBFILE_COLLECTIONS').split():
         bb.fatal("The 'tpm' key backend requires the meta-tpm layer (meta-security/meta-tpm). Please add it to bblayers.conf.")
 
