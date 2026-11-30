@@ -91,4 +91,12 @@ python validate_enc_parameters() {
     supported_ciphers = ['aes-cbc', 'aes-xts']
     if cipher not in supported_ciphers:
         bb.fatal("'%s' is invalid. Please set a valid cipher algorithm via TDX_ENC_CIPHER. Supported: %s" % (cipher, ', '.join(supported_ciphers)))
+
+    # minimum number of reserved blocks needed to store the key blob
+    min_reserve = {'aes-cbc': 1, 'aes-xts': 2}
+    reserve = int(e.data.getVar('TDX_ENC_STORAGE_RESERVE'))
+    if e.data.getVar('TDX_ENC_KEY_LOCATION') == 'partition' and \
+            reserve != 0 and reserve < min_reserve[cipher]:
+        bb.fatal("TDX_ENC_STORAGE_RESERVE must be 0 (automatic) or at least %d when %s is used "
+                 "with TDX_ENC_KEY_LOCATION = \"partition\"." % (min_reserve[cipher], cipher))
 }
