@@ -23,7 +23,7 @@ EXTRA_OECMAKE:append:pn-optee-client = "\
 # is emulated in software, this behavior is unnecessary. Therefore, the function can be
 # disabled to allow RPMB emulation to operate without restrictions.
 do_compile:prepend:pn-optee-os() {
-    if [ ${TDX_OPTEE_FS_RPMB_MODE} = "development" ]; then
+    if [ "${TDX_OPTEE_FS_RPMB_MODE}" = "development" ]; then
         sed -i 's/plat_rpmb_key_is_ready/_plat_rpmb_key_disabled/g' ${S}/core/drivers/imx_snvs.c
     fi
 }
