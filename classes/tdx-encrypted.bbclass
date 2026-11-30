@@ -56,7 +56,7 @@ TDX_ENC_STORAGE_MOUNTPOINT ?= "/run/encdata"
 TDX_ENC_STORAGE_MKFS_ARGS ?= ""
 
 # Extra arguments passed to "mount" when mounting the encrypted storage
-TDX_ENC_STORAGE_MOUNT_ARGS ?= ""
+TDX_ENC_STORAGE_MOUNT_ARGS ?= "-o nosuid,nodev"
 
 # Enables preservation of existing data on encrypted device
 TDX_ENC_PRESERVE_DATA ?= "0"
