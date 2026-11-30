@@ -129,7 +129,7 @@ A few variables can be used to configure this feature, including:
 | Variable | Description | Default value |
 | :------- | :---------- | :------------ |
 | `UBOOT_SIGN_ENABLE` | Enable signing of FIT image | `1` |
-| `FIT_GENERATE_KEYS` | Generate signing keys | `1` |
+| `FIT_GENERATE_KEYS` | Generate the signing keys at build time when they are missing (for development only) | `0` |
 | `FIT_SIGN_ALG` | Algorithm used to sign the FIT image, which must match the size of the signing key | `rsa4096` |
 | `FIT_SIGN_NUMBITS` | Size in bits of the keys generated when `FIT_GENERATE_KEYS` is `1` | `4096` |
 | `UBOOT_SIGN_KEYDIR` | Location of the RSA key and certificate used for signing | `${TOPDIR}/keys/fit` |

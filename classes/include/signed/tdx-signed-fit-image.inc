@@ -10,7 +10,7 @@ UBOOT_SIGN_KEYNAME ?= "dev"
 UBOOT_SIGN_IMG_KEYNAME ?= "dev2"
 
 # parameters to generate the keys to sign the FIT image
-FIT_GENERATE_KEYS ?= "1"
+FIT_GENERATE_KEYS ?= "0"
 FIT_KEY_GENRSA_ARGS ?= "-F4"
 FIT_KEY_REQ_ARGS ?= "-batch -new"
 FIT_KEY_SIGN_PKCS ?= "-x509"
@@ -54,5 +54,7 @@ python validate_fit_signing_keys() {
     for ext in (".key", ".crt"):
         path = os.path.join(keydir, keyname + ext)
         if not os.path.exists(path):
-            bb.fatal("FIT image signing is enabled but signing key file [%s] is missing!" % path)
+            bb.fatal("FIT image signing is enabled but signing key file [%s] is missing. "
+                     "Provide the signing key and certificate in UBOOT_SIGN_KEYDIR, or set "
+                     "FIT_GENERATE_KEYS = \"1\" to generate them at build time (for development only)." % path)
 }
