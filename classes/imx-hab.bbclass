@@ -44,7 +44,7 @@ TDX_IMX_HAB_CST_ARGS ?= ""
 #   proper "Source Index" (which is a 0-based index in the range 0..3).
 #
 TDX_IMX_HAB_CST_CRYPTO    ?= "rsa"
-TDX_IMX_HAB_CST_KEY_SIZE  ?= "2048"
+TDX_IMX_HAB_CST_KEY_SIZE  ?= "4096"
 TDX_IMX_HAB_CST_KEY_EXP   ?= "65537"
 TDX_IMX_HAB_CST_DIG_ALGO  ?= "sha256"
 TDX_IMX_HAB_CST_SRK_CA    ?= "1"
