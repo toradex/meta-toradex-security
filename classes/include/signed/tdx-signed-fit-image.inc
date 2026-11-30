@@ -17,8 +17,8 @@ FIT_KEY_SIGN_PKCS ?= "-x509"
 
 # parameters to sign FIT images
 FIT_HASH_ALG ?= "sha256"
-FIT_SIGN_ALG ?= "rsa2048"
-FIT_SIGN_NUMBITS ?= "2048"
+FIT_SIGN_ALG ?= "rsa4096"
+FIT_SIGN_NUMBITS ?= "4096"
 FIT_SIGN_INDIVIDUAL = "0"
 
 # stronger assignments to override settings in meta-ti
@@ -29,8 +29,6 @@ FIT_KERNEL_SIGN_ENABLE:k3 ?= "${UBOOT_SIGN_ENABLE}"
 FIT_KERNEL_SIGN_KEYNAME:k3 ?= "${UBOOT_SIGN_KEYNAME}"
 FIT_KERNEL_SIGN_KEYDIR:k3 ?= "${UBOOT_SIGN_KEYDIR}"
 FIT_HASH_ALG:k3 ?= "sha256"
-FIT_SIGN_ALG:k3 ?= "rsa2048"
-FIT_SIGN_NUMBITS:k3 ?= "2048"
 
 # When FIT signing is enabled with filesystem-based keys, fail early if the
 # key files are missing. Upstream mkimage prints an error but still exits 0

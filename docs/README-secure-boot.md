@@ -130,10 +130,14 @@ A few variables can be used to configure this feature, including:
 | :------- | :---------- | :------------ |
 | `UBOOT_SIGN_ENABLE` | Enable signing of FIT image | `1` |
 | `FIT_GENERATE_KEYS` | Generate signing keys | `1` |
+| `FIT_SIGN_ALG` | Algorithm used to sign the FIT image, which must match the size of the signing key | `rsa4096` |
+| `FIT_SIGN_NUMBITS` | Size in bits of the keys generated when `FIT_GENERATE_KEYS` is `1` | `4096` |
 | `UBOOT_SIGN_KEYDIR` | Location of the RSA key and certificate used for signing | `${TOPDIR}/keys/fit` |
 | `UBOOT_SIGN_KEYNAME` | The name of the key used for signing configuration nodes | `dev` |
 | `UBOOT_SIGN_IMG_KEYNAME` | The name of the key used for signing individual images | `dev2` |
 | `TDX_KERNEL_FIT_RECIPE` | The recipe that builds the FIT image | `linux-yocto-fitimage` |
+
+The size of the signing key must match `FIT_SIGN_ALG` (e.g. a 2048-bit key requires `rsa2048`). Otherwise, the U-Boot build fails with `Failed to verify required signature 'key-<name>'`, where `<name>` is the value of `UBOOT_SIGN_KEYNAME`.
 
 The complete list of variables can be found in the `tdx-signed-fit-image.inc` file.
 
