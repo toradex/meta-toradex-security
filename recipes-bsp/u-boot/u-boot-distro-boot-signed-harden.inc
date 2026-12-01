@@ -4,10 +4,9 @@
 # variable FITCONF_FDT_OVERLAYS; such capability would normally rely on the
 # boot script.
 #
-# For Torizon OS, the handling of predefined overlays is done by the
-# u-boot-distro-boot recipe provided by layer meta-toradex-torizon, whereas
-# for Toradex BSP Reference images, this is done by the u-boot-distro-boot
-# recipe provided by layer meta-toradex-bsp-common.
+# The overlays listed in FITCONF_FDT_OVERLAYS are applied by the boot script
+# of the distribution. For the Toradex BSP reference images, this is done by
+# the u-boot-distro-boot recipe from the meta-toradex-bsp-common layer.
 #
 FITCONF_FDT_OVERLAYS .= "${@oe.utils.conditional('TDX_UBOOT_HARDENING_ENABLE', '1', '#conf-${DTB_PREFIX}${TDX_UBOOT_HARDENING_KARGS_OVERLAY}.dtbo', '', d)}"
 

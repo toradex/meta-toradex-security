@@ -75,9 +75,9 @@ index 4bdca22ea8cf..4e2a9bbe1887 100644
 +		}
 +
 +		/*
-+		 * For TorizonCore we expect a configuration to be always passed
-+		 * by the boot script; at the CLI level this means the usage
-+		 * syntax would be this one:
++		 * With the hardening enabled we expect a configuration to be
++		 * always passed by the boot script; at the CLI level this means
++		 * the usage syntax would be this one:
 +		 *
 +		 * bootm [<addr1>]#<conf>[#<extra-conf[#...]]
 +		 *
