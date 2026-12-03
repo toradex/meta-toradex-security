@@ -38,11 +38,11 @@ A few variables can be used to customize the behavior of this feature:
 | Variable | Description | Default value |
 | :------- | :---------- | :------------ |
 | TDX_OPTEE_DEBUG | Enable OP-TEE debug messages to the serial console (`1` to enable or `0` to disable) | `0` |
-| TDX_OPTEE_INSTALL_TESTS | Enable the installation of OP-TEE test applications (`1` to enable or `0` to disable) | `0` |
+| TDX_OPTEE_INSTALL_TESTS | Enable the installation of OP-TEE test applications, and build OP-TEE OS with embedded tests (`1` to enable or `0` to disable) | `0` |
 | TDX_OPTEE_FS_PARENT_PATH | Defines the root directory when using the REE (Rich Execution Environment) filesystem for storage. It must be used only by OP-TEE, as its owner and permissions are changed at boot | `/data/tee` |
 | TDX_OPTEE_FS_RPMB | Enable support for using the eMMC RPMB partition as a secure storage device (`1` to enable or `0` to disable) | `0` |
 | TDX_OPTEE_FS_RPMB_DEV_ID | Configure the eMMC RPMB partition device node. For example, if configured with `2`, the TEE supplicant will use `/dev/mmcblk2rpmb` to communicate with to the RPMB partition | `0` |
-| TDX_OPTEE_FS_RPMB_MODE | RPMB secure storage operation mode. Valid options are `development` (to be used during development), `factory` (to enroll the RPMB key in a secure provisioning environment) and `production` (to be used in production). For more information on how to configure this variable, see the section [RPMB support in OP-TEE](/docs/README-optee.md#rpmb-support-in-op-tee) | `development` |
+| TDX_OPTEE_FS_RPMB_MODE | RPMB secure storage operation mode. Valid options are `development` (to be used during development), `factory` (to enroll the RPMB key in a secure provisioning environment) and `production` (to be used in production). For more information on how to configure this variable, see the section [RPMB support in OP-TEE](/docs/README-optee.md#rpmb-support-in-op-tee) | Empty |
 | TDX_OPTEE_FTPM | Enable support for a firmware TPM (fTPM) implementation running as trusted application in OP-TEE (`1` to enable or `0` to disable). For more information on how an fTPM works, see the section [fTPM support in OP-TEE](/docs/README-optee.md#ftpm-support-in-op-tee) | `0` |
 | TDX_OPTEE_PKCS11 | Enable support for PKCS#11 trusted application (`1` to enable or `0` to disable). For more information on how an PKCS#11 works, see the section [PKCS#11 support in OP-TEE](/docs/README-optee.md#pkcs11-support-in-op-tee) | `0` |
 
@@ -51,7 +51,7 @@ A few variables can be used to customize the behavior of this feature:
 OP-TEE can be validated using its test applications, which can be installed in the image by adding the following line to an OE configuration file (e.g. `local.conf`):
 
 ```
-TDX_OPTEE_INSTALL_TESTS += "1"
+TDX_OPTEE_INSTALL_TESTS = "1"
 ```
 
 After building with the test applications, a "hello world" application can be used to test the communication between the Normal World (Linux) and the Secure World (OP-TEE):
@@ -107,7 +107,7 @@ OP-TEE can use the RPMB partition as a secure storage solution instead of relyin
 
 One significant challenge with RPMB is the requirement to write a private key to the partition before any operations. This key programming can only be done once and must occur in a secure provisioning environment.
 
-To address this, the `TDX_OPTEE_FS_RPMB_MODE` variable is introduced, allowing you to configure the RPMB operation mode. The supported values are: `development`, `factory`, and `production`:
+To address this, the `TDX_OPTEE_FS_RPMB_MODE` variable is introduced, allowing you to configure the RPMB operation mode. The supported values are: `development`, `factory`, and `production`. There is no default value, and the build fails if the mode is not set when `TDX_OPTEE_FS_RPMB` is `1`:
 
 - `development`: The RPMB partition is emulated in software by `tee-supplicant`, and the real RPMB partition is not used, even if the Linux kernel is able to access it (`CONFIG_RPMB`). Be aware that the emulation is done in memory, so the contents of the storage is lost after a reboot or when the `tee-supplicant` daemon is restarted. Suitable option for development.
 - `factory`: The eMMC RPMB partition is used, and OP-TEE is configured to program the RPMB key, derived from the SoC's Hardware Unique Key (HUK) and other device specific information. This mode is intended for secure factory provisioning environments, and it should never be used outside of a trusted, secure factory setup. Programming the key is irreversible.

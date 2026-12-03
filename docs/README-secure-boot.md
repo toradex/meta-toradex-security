@@ -67,7 +67,7 @@ Toradex is implementing various changes to U-Boot (currently as a series of patc
 - **Command whitelisting**: this part of the hardening is responsible for limiting the set of commands available to boot scripts once the device is in closed state - by default, only a small set of commands remain available in that state (mostly those strictly required for booting a secure boot image) alongside a few others considered strictly secure and potentially useful for future boot scripts.
 - **Protection against execution of unsigned software by** `bootm`: for securely booting secure boot images the "bootm" command is used in the boot scripts, but this command can also be used insecurely; this part of the hardening tries to ensure only the secure use of the command is possible so that the only possible code path at runtime is that for booting from signed FIT images.
 - **CLI access prevention**: this is an extra safeguard whereby the access to the U-Boot CLI gets disabled once the device is in closed state; this is what happens by default (but can be overridden).
-- **Kernel command-line protection**: normally U-Boot passes the contents of its environment variable `bootargs` directly to the Linux kernel and this variable in turn has its value set in the persistent U-Boot environment or it is dynamically built by the boot scripts (with Torizon OS following the latter approach) - either way, it is a vector of attack; to prevent tampering of `bootargs` the present protection causes the build to store a copy of the "expected" kernel arguments inside the (signed) FIT image and a related patch to U-Boot to check `bootargs` against that copy at runtime, possibly stopping the boot process in case of a mismatch.
+- **Kernel command-line protection**: normally U-Boot passes the contents of its environment variable `bootargs` directly to the Linux kernel and this variable in turn has its value set in the persistent U-Boot environment or it is dynamically built by the boot scripts - either way, it is a vector of attack; to prevent tampering of `bootargs` the present protection causes the build to store a copy of the "expected" kernel arguments inside the (signed) FIT image and a related patch to U-Boot to check `bootargs` against that copy at runtime, possibly stopping the boot process in case of a mismatch.
 
 For further details, please refer to the article [Security Hardening of U-Boot](https://developer.toradex.com/torizon/security/u-boot-hardening-for-secure-boot/) at the Toradex website.
 
@@ -79,12 +79,12 @@ The hardening features are controlled by the variables in the following table pl
 | `TDX_UBOOT_HARDENING_ENABLE_DBG` | Enable debugging of the hardening features; among other things this adds a command to U-Boot that allows the hardening and the device state (open/closed in terms of secure boot) to be manually set for testing purposes - **never** do this in production | `0` |
 | `TDX_UBOOT_HARDENING_ENABLE_CP_PROT` | Enable the hardening of the "cp" command and allow it to pass the whitelist; this should be enabled only when strictly required by the boot script (standard Toradex boot scripts do not need this) | `0` |
 | `TDX_UBOOT_HARDENING_ENABLE_FB_PROT` | Enable the hardening of the Fastboot protocol and allow the "fastboot" command to pass the whitelist; this should be enabled only when building a bootloader for use via Fastboot (such as the one belonging to the Toradex Easy Installer) | `0` |
-| `TDX_SECBOOT_REQUIRED_BOOTARGS` | Expected value for the fixed part of the kernel command line | Different value for each machine |
-| `TDX_AMEND_BOOT_SCRIPT` | When set to `1` the boot script will be amended to make it suitable for secure boot; this only works with the script provided by Toradex for BSP reference images; users employing a custom script should set this to `0` | Same value as variable `TDX_UBOOT_HARDENING_ENABLE` |
-| `TDX_AMEND_CONSOLE_ARGUMENT` | Granular control of the boot script amendment: whether or not to amend the console argument; this only works with the script provided by Toradex for BSP reference images | Same value as variable `TDX_AMEND_BOOT_SCRIPT` |
-| `TDX_AMEND_ROOT_ARGUMENT` | Granular control of the boot script amendment: whether or not to amend the root argument; this only works with the script provided by Toradex for BSP reference images | Same value as variable `TDX_AMEND_BOOT_SCRIPT` |
-| `TDX_CHECK_UNSUPP_BOOTMETH` | Enable a build-time check to determine if an unsupported [bootmeth](https://docs.u-boot.org/en/stable/develop/bootstd/overview.html#bootmeth) is being enabled in U-Boot (which could become an attack vector). | `1` |
-| `TDX_DISABLE_UNSUPP_BOOTMETH`| Enable a config fragment in U-Boot to disable unsupported bootmeths; relevant only if the machine is using [Standard Boot](https://docs.u-boot.org/en/stable/develop/bootstd/index.html). | `1` |
+| `TDX_UBOOT_HARDENING_REQUIRED_BOOTARGS` | Expected value for the fixed part of the kernel command line | Different value for each machine |
+| `TDX_UBOOT_HARDENING_AMEND_BOOT_SCRIPT` | When set to `1` the boot script will be amended to make it suitable for secure boot; this only works with the script provided by Toradex for BSP reference images; users employing a custom script should set this to `0` | Same value as variable `TDX_UBOOT_HARDENING_ENABLE` |
+| `TDX_UBOOT_HARDENING_AMEND_CONSOLE_ARGUMENT` | Granular control of the boot script amendment: whether or not to amend the console argument; this only works with the script provided by Toradex for BSP reference images | Same value as variable `TDX_UBOOT_HARDENING_AMEND_BOOT_SCRIPT` |
+| `TDX_UBOOT_HARDENING_AMEND_ROOT_ARGUMENT` | Granular control of the boot script amendment: whether or not to amend the root argument; this only works with the script provided by Toradex for BSP reference images | Same value as variable `TDX_UBOOT_HARDENING_AMEND_BOOT_SCRIPT` |
+| `TDX_UBOOT_HARDENING_CHECK_UNSUPP_BOOTMETH` | Enable a build-time check to determine if an unsupported [bootmeth](https://docs.u-boot.org/en/stable/develop/bootstd/overview.html#bootmeth) is being enabled in U-Boot (which could become an attack vector). | `1` |
+| `TDX_UBOOT_HARDENING_DISABLE_UNSUPP_BOOTMETH`| Enable a config fragment in U-Boot to disable unsupported bootmeths; relevant only if the machine is using [Standard Boot](https://docs.u-boot.org/en/stable/develop/bootstd/index.html). | `1` |
 
 ### U-Boot hardening / whitelist setup
 
@@ -92,18 +92,18 @@ For fine-tuning the command whitelisting feature the following variables are ava
 
 | Variable | Description | Default value |
 | :------- | :---------- | :------------ |
-| `TDX_SECBOOT_WL_ALLOW_OPEN_CATEG` | Command categories to be allowed when the device is open (as a space-separated list). | `""` |
-| `TDX_SECBOOT_WL_ALLOW_CLOSED_CATEG` | Command categories to be allowed when the device is closed (as a space-separated list). | `""` |
-| `TDX_SECBOOT_WL_DENY_OPEN_CATEG`\* | Command categories to be denied when the device is open (as a space-separated list). | `""` |
-| `TDX_SECBOOT_WL_DENY_CLOSED_CATEG`\* | Command categories to be denied when the device is closed (as a space-separated list). | `""` |
-| `TDX_SECBOOT_WL_NEEDED_CATEG`\* | Command categories to be allowed regardless of the device open/closed state. | `""` |
+| `TDX_UBOOT_HARDENING_WL_ALLOW_OPEN_CATEG` | Command categories to be allowed when the device is open (as a space-separated list). | `""` |
+| `TDX_UBOOT_HARDENING_WL_ALLOW_CLOSED_CATEG` | Command categories to be allowed when the device is closed (as a space-separated list). | `""` |
+| `TDX_UBOOT_HARDENING_WL_DENY_OPEN_CATEG`\* | Command categories to be denied when the device is open (as a space-separated list). | `""` |
+| `TDX_UBOOT_HARDENING_WL_DENY_CLOSED_CATEG`\* | Command categories to be denied when the device is closed (as a space-separated list). | `""` |
+| `TDX_UBOOT_HARDENING_WL_NEEDED_CATEG`\* | Command categories to be allowed regardless of the device open/closed state. | `""` |
 
 When a variable is empty, the default value encoded in U-Boot is utilized. The command categories are currently only available as part of a [patch](../recipes-bsp/u-boot/files/0001-toradex-common-add-command-whitelisting-modules.patch) in header `cmd-categories.h`. The default configuration is kept in the U-Boot control FDT which is part of another [patch](../recipes-bsp/u-boot/files/0002-toradex-dts-add-fragment-file-to-configure-secure-bo.patch) in file `tdx-secboot.dtsi`.
 
 Overall, setting these variables is discouraged (especially the ones with an \*) since they are critical to security. The main use case where some of these variables might be set is when one has a custom boot script requiring commands not present in the Toradex boot scripts. For example, if someone needs to set a GPIO pin in their boot script even when the device is closed they could set (e.g. in their `local.conf` file):
 
 ```
-TDX_SECBOOT_WL_ALLOW_CLOSED_CATEG = "CMD_CAT_ALL_SAFE CMD_CAT_GPIO_CONTROL"
+TDX_UBOOT_HARDENING_WL_ALLOW_CLOSED_CATEG = "CMD_CAT_ALL_SAFE CMD_CAT_GPIO_CONTROL"
 ```
 
 ### U-Boot hardening / known issues
@@ -129,11 +129,15 @@ A few variables can be used to configure this feature, including:
 | Variable | Description | Default value |
 | :------- | :---------- | :------------ |
 | `UBOOT_SIGN_ENABLE` | Enable signing of FIT image | `1` |
-| `FIT_GENERATE_KEYS` | Generate signing keys | `1` |
+| `FIT_GENERATE_KEYS` | Generate the signing keys at build time when they are missing (for development only) | `0` |
+| `FIT_SIGN_ALG` | Algorithm used to sign the FIT image, which must match the size of the signing key | `rsa4096` |
+| `FIT_SIGN_NUMBITS` | Size in bits of the keys generated when `FIT_GENERATE_KEYS` is `1` | `4096` |
 | `UBOOT_SIGN_KEYDIR` | Location of the RSA key and certificate used for signing | `${TOPDIR}/keys/fit` |
 | `UBOOT_SIGN_KEYNAME` | The name of the key used for signing configuration nodes | `dev` |
 | `UBOOT_SIGN_IMG_KEYNAME` | The name of the key used for signing individual images | `dev2` |
 | `TDX_KERNEL_FIT_RECIPE` | The recipe that builds the FIT image | `linux-yocto-fitimage` |
+
+The size of the signing key must match `FIT_SIGN_ALG` (e.g. a 2048-bit key requires `rsa2048`). Otherwise, the U-Boot build fails with `Failed to verify required signature 'key-<name>'`, where `<name>` is the value of `UBOOT_SIGN_KEYNAME`.
 
 The complete list of variables can be found in the `tdx-signed-fit-image.inc` file.
 

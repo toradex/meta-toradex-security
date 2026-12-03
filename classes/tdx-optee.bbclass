@@ -37,7 +37,7 @@ TDX_OPTEE_FS_RPMB_DEV_ID ??= "0"
 #                   RPMB key has already been programmed into the RPMB partition.
 #                   This mode is designed for production environments, where
 #                   secure storage operations rely on a pre-provisioned RPMB key.
-TDX_OPTEE_FS_RPMB_MODE ?= "development"
+TDX_OPTEE_FS_RPMB_MODE ?= ""
 
 # enable OP-TEE debug messages
 TDX_OPTEE_DEBUG ?= "0"
@@ -104,6 +104,12 @@ python validate_optee_support() {
 
     if e.data.getVar('TDX_OPTEE_FTPM') == '1' and 'tpm-layer' not in e.data.getVar('BBFILE_COLLECTIONS').split():
         bb.fatal("OP-TEE fTPM support (TDX_OPTEE_FTPM) requires the meta-tpm layer (meta-security/meta-tpm). Please add it to bblayers.conf.")
+
+    rpmb_modes = ['development', 'factory', 'production']
+    if e.data.getVar('TDX_OPTEE_FS_RPMB') == '1' and \
+            e.data.getVar('TDX_OPTEE_FS_RPMB_MODE') not in rpmb_modes:
+        bb.fatal("Please set the RPMB secure storage operation mode via TDX_OPTEE_FS_RPMB_MODE "
+                 "when TDX_OPTEE_FS_RPMB is enabled. Supported: %s" % ', '.join(rpmb_modes))
 
     if e.data.getVar('TDX_OPTEE_FS_RPMB') == '1' and e.data.getVar('TDX_OPTEE_FS_RPMB_MODE') == 'factory':
         bb.warn("The factory mode for OP-TEE RPMB support is intended for " \

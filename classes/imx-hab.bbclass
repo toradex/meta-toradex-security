@@ -44,7 +44,7 @@ TDX_IMX_HAB_CST_ARGS ?= ""
 #   proper "Source Index" (which is a 0-based index in the range 0..3).
 #
 TDX_IMX_HAB_CST_CRYPTO    ?= "rsa"
-TDX_IMX_HAB_CST_KEY_SIZE  ?= "2048"
+TDX_IMX_HAB_CST_KEY_SIZE  ?= "4096"
 TDX_IMX_HAB_CST_KEY_EXP   ?= "65537"
 TDX_IMX_HAB_CST_DIG_ALGO  ?= "sha256"
 TDX_IMX_HAB_CST_SRK_CA    ?= "1"
@@ -55,12 +55,6 @@ TDX_IMX_HAB_CST_SRK_INDEX ?= "1"
 #
 def make_srk_cert_name(d, basedir):
     """Generate certificate name related to a Super Root Key"""
-
-    # Check use of old variable:
-    if d.getVar('TDX_IMX_HAB_CST_KEY_INDEX'):
-        bb.fatal('Variable TDX_IMX_HAB_CST_KEY_INDEX (range: 0..3) was replaced '
-                 'by TDX_IMX_HAB_CST_SRK_INDEX (now in the range 1..4); please '
-                 'update your configuration.')
 
     res = ""
     crypto = d.getVar("TDX_IMX_HAB_CST_CRYPTO")

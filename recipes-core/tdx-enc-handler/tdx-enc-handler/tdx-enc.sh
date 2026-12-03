@@ -26,9 +26,10 @@ TDX_ENC_KEY_FILE="@@TDX_ENC_KEY_FILE@@"
 # storage location to be encrypted (e.g. partition)
 TDX_ENC_STORAGE_LOCATION="@@TDX_ENC_STORAGE_LOCATION@@"
 
-# Number of blocks to reserve from the partition to be encrypted
-# Useful in case one needs a storage location to save data in raw
-# mode, outside the dm-drypt partition
+# Number of 512-byte blocks reserved at the end of the partition, outside
+# the dm-crypt mapping, where the key blob is stored when the key location
+# is the partition. 0 selects the size automatically, depending on the
+# cipher (see tdx_enc_prepare_generic()).
 TDX_ENC_STORAGE_RESERVE="@@TDX_ENC_STORAGE_RESERVE@@"
 
 # number of blocks in the storage to be encrypted by dm-crypt

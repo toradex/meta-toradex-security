@@ -84,6 +84,10 @@ For more information on the available features, please check the corresponding d
 
 This layer only works on Toradex Embedded Linux BSP 6.3.0 and newer releases.
 
+# Migrating from previous releases
+
+When updating a build from a previous Yocto Project release, check [MIGRATION-GUIDE.md](MIGRATION-GUIDE.md) for the changes that may require action, including changes to security defaults that affect devices already in the field.
+
 # License
 
 All metadata is MIT licensed unless otherwise stated. Source code and binaries included in tree for individual recipes are under the LICENSE stated in each recipe (.bb file) unless otherwise stated.
