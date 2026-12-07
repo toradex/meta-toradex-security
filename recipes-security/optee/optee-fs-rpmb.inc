@@ -22,8 +22,14 @@ EXTRA_OECMAKE:append:pn-optee-client = "\
 # closed state (i.e., secure boot enabled). In development mode, where the RPMB partition
 # is emulated in software, this behavior is unnecessary. Therefore, the function can be
 # disabled to allow RPMB emulation to operate without restrictions.
-do_compile:prepend:pn-optee-os() {
-    if [ "${TDX_OPTEE_FS_RPMB_MODE}" = "development" ]; then
-        sed -i 's/plat_rpmb_key_is_ready/_plat_rpmb_key_disabled/g' ${S}/core/drivers/imx_snvs.c
-    fi
+tdx_optee_disable_rpmb_key_check() {
+    sed -i 's/plat_rpmb_key_is_ready/_plat_rpmb_key_disabled/g' ${S}/core/drivers/imx_snvs.c
+}
+
+# The source is changed in place, so a mode change must unpack it again.
+python () {
+    if d.getVar('PN') == 'optee-os':
+        d.appendVarFlag('do_unpack', 'vardeps', ' TDX_OPTEE_FS_RPMB_MODE')
+        if d.getVar('TDX_OPTEE_FS_RPMB_MODE') == 'development':
+            d.appendVarFlag('do_patch', 'postfuncs', ' tdx_optee_disable_rpmb_key_check')
 }
