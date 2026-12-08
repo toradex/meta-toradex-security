@@ -25,6 +25,7 @@ EXTRA_OEMAKE:append:pn-optee-os = "\
     ${@oe.utils.conditional('TDX_OPTEE_PKCS11', '1', 'CFG_PKCS11_TA=y', '', d)} \
     ${@oe.utils.conditional('TDX_OPTEE_DEBUG', '1', '${OPTEE_OS_DEBUG_OPTS}', '', d)} \
     ${@oe.utils.conditional('TDX_ENC_KEY_BACKEND', 'tee', '${OPTEE_OS_ENCRYPTION_OPTS}', '', d)} \
+    CFG_ENABLE_EMBEDDED_TESTS=${@oe.utils.conditional('TDX_OPTEE_INSTALL_TESTS', '1', 'y', 'n', d)} \
     CFG_UART_BASE=${UART_BASE_ADDR} \
     ${OPTEE_OS_EXTRA_MACHINE_ARGS} \
 "
