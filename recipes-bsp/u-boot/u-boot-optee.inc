@@ -19,3 +19,14 @@ SRC_URI:append:mx7-generic-bsp = "\
 "
 
 IMX_BOOT_CONTAINER_FIRMWARE:append = "tee.bin"
+
+# set the OP-TEE load address from TDX_OPTEE_ADDR_LOAD, when defined
+do_configure:append() {
+    if [ -n "${TDX_OPTEE_ADDR_LOAD}" ]; then
+        for builddir in ${B} ${B}/*; do
+            [ -f "${builddir}/.config" ] || continue
+            sed -i 's/^CONFIG_IMX8M_OPTEE_LOAD_ADDR=.*/CONFIG_IMX8M_OPTEE_LOAD_ADDR=${TDX_OPTEE_ADDR_LOAD}/' \
+                "${builddir}/.config"
+        done
+    fi
+}
