@@ -51,7 +51,7 @@ A few variables can be used to customize the behavior of this feature:
 OP-TEE can be validated using its test applications, which can be installed in the image by adding the following line to an OE configuration file (e.g. `local.conf`):
 
 ```
-TDX_OPTEE_INSTALL_TESTS += "1"
+TDX_OPTEE_INSTALL_TESTS = "1"
 ```
 
 After building with the test applications, a "hello world" application can be used to test the communication between the Normal World (Linux) and the Secure World (OP-TEE):
