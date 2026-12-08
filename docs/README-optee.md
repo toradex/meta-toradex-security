@@ -117,7 +117,7 @@ This protection is not in place on i.MX9x devices (i.MX93, i.MX95). These SoCs d
 
 More generally, both the HUK derivation and the `plat_rpmb_key_is_ready()` logic are provided by the SoC vendor and can change between OP-TEE releases, BSP versions and security firmware (e.g. ELE) revisions. Since RPMB key programming is a one-time, irreversible operation, always review the implementation shipped in the OP-TEE OS version you are actually building before running `factory` mode provisioning, rather than relying on the behavior described here.
 
-To test RPMB functionality, use OP-TEE's test tools to write to the storage and verify if the RPMB write counter increases. Note that this test will not work in development mode since the RPMB partition is emulated in memory.
+Before deploying a `factory` or `production` configuration, validate it on a sample device. After provisioning, use OP-TEE's test tools to write to the secure storage and check that the RPMB write counter of the eMMC increases. If it does not, secure storage is not using the eMMC RPMB partition. Note that this test does not work in development mode, since the RPMB partition is emulated in memory.
 
 ```
 # mmc rpmb read-counter /dev/mmcblk*rpmb
