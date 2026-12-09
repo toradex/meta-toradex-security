@@ -13,6 +13,10 @@ DM_VERITY_IMAGE_TYPE ?= "ext4"
 # enable creation of dm-verity image
 IMAGE_CLASSES += "dm-verity-img"
 
+# the dm-verity rootfs is read-only. This is set globally, not only for
+# DM_VERITY_IMAGE, because some recipes (e.g. set-hostname) also check it.
+IMAGE_FEATURES += "read-only-rootfs"
+
 # we don't need all features from meta-security, so we don't
 # include 'security' in DISTROFEATURES. Because of that, a
 # warning message is displayed by meta-security. Avoid that by
