@@ -1,5 +1,10 @@
 # OpenEmbedded layer with security-related metadata for Toradex SoMs
 
+> [!WARNING]
+> This branch is deprecated and no longer maintained. It receives no new features or fixes.
+> For new designs, use the branch of a maintained Yocto Project release, starting from the
+> default branch of the repository: https://github.com/toradex/meta-toradex-security
+
 This layer contains metadata to enable security features when building a Linux system for Toradex SoMs.
 
 For more information on available Toradex SoMs, please visit:
