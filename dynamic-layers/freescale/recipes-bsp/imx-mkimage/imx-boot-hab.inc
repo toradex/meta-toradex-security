@@ -110,6 +110,17 @@ sign_habv4_helper() {
             "please review your setting of UBOOT_PROVIDES_BOOT_CONTAINER."
 }
 
+# Command that stages the boot container artifacts of the current U-Boot
+# configuration in BOOT_STAGING. meta-freescale commit 4767bce52fb9
+# ("imx-boot: Pack M-core images for i.MX 8/9") replaced the per-SoC
+# functions (compile_mx93, ...) with compile_soc <family>; older
+# meta-freescale only has compile_<family>.
+def tdx_imx_boot_stage_cmd(d):
+    soc_family = d.getVar('SOC_FAMILY')
+    if d.getVar('compile_soc', False) is not None:
+        return 'compile_soc ' + soc_family
+    return 'compile_' + soc_family
+
 sign_common() {
     local helper_type="${1?Helper type expected (ahab or habv4)}"
 
@@ -170,7 +181,7 @@ sign_common() {
                 BOOT_CONFIG_MACHINE_EXTRA="imx-boot${BOOT_VARIANT}-${MACHINE}-${UBOOT_CONFIG_EXTRA}.bin"
 
                 # Copy again artifacts for current U-Boot config to BOOT_STAGING
-                compile_${SOC_FAMILY}
+                ${@tdx_imx_boot_stage_cmd(d)}
 
                 case "$helper_type" in
                     "habv4") sign_habv4_helper ;;
