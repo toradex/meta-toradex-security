@@ -14,6 +14,7 @@ CSF=""
 TEMPLATE_FILE=""
 LIBFAKETIME_PATH="${LIBFAKETIME_PATH}"
 CSF_INC_DCD="${CSF_INC_DCD:-0}"
+TDX_IMX_HAB_CST_HSM="${TDX_IMX_HAB_CST_HSM:-0}"
 
 # Timestamp to be used by libfaketime. The date itself isn't important, but this needs
 # to be constant between builds in order to generate deterministic CSF binaries
@@ -51,6 +52,13 @@ help() {
     echo " Optional Environment Variables:"
     echo
     echo "    TDX_IMX_HAB_CST_ARGS      Additional parameters to be passed to the CST tool"
+    echo "    TDX_IMX_HAB_CST_HSM       Enable usage of HSM (via PKCS11) when set to 1"
+    echo "                              The certificate variables must then be PKCS11 URIs"
+    echo "                              default: 0"
+    echo "    TDX_IMX_HAB_CST_SRK_INDEX Index of the SRK used for signing (1..4)"
+    echo "                              Only used when HSM is enabled (TDX_IMX_HAB_CST_HSM=1)"
+    echo "    TDX_IMX_HAB_CST_SRK_CA    Whether the SRK certificate has the CA flag set (0 or 1)"
+    echo "                              Only used when HSM is enabled (TDX_IMX_HAB_CST_HSM=1)"
     echo "    CSF_INC_DCD               Include the DCD Blocks in the Authenticate Data areas of the CSF"
     echo "                              Set to 1 when generating bootloaders aimed at SDP usage (iMX6ULL/7)"
     echo "                              default: 0"
@@ -108,13 +116,27 @@ check_fileref() {
 validate_environ() {
     check_fileref "${TDX_IMX_HAB_CST_BIN}" "TDX_IMX_HAB_CST_BIN"
     check_fileref "${TDX_IMX_HAB_CST_SRK}" "TDX_IMX_HAB_CST_SRK"
-    check_fileref "${TDX_IMX_HAB_CST_SRK_CERT}" "TDX_IMX_HAB_CST_SRK_CERT"
-    if [ "${TDX_IMX_HAB_CST_SRK_CERT##*_ca_}" = "crt.pem" ]; then
-        check_fileref "${TDX_IMX_HAB_CST_CSF_CERT}" "TDX_IMX_HAB_CST_CSF_CERT"
-        check_fileref "${TDX_IMX_HAB_CST_IMG_CERT}" "TDX_IMX_HAB_CST_IMG_CERT"
+
+    # Only check certificates if HSM is disabled (when HSM is used, these
+    # variables are actually PKCS11 URIs)
+    if [ "${TDX_IMX_HAB_CST_HSM}" != 1 ]; then
+        check_fileref "${TDX_IMX_HAB_CST_SRK_CERT}" "TDX_IMX_HAB_CST_SRK_CERT"
+        if [ "${TDX_IMX_HAB_CST_SRK_CERT##*_ca_}" = "crt.pem" ]; then
+            check_fileref "${TDX_IMX_HAB_CST_CSF_CERT}" "TDX_IMX_HAB_CST_CSF_CERT"
+            check_fileref "${TDX_IMX_HAB_CST_IMG_CERT}" "TDX_IMX_HAB_CST_IMG_CERT"
+        fi
     fi
+
     check_fileref "${IMXBOOT}" "IMXBOOT"
     check_fileref "${HAB_LOG}" "HAB_LOG"
+
+    # Add "-b pkcs11" if HSM is enabled and it's not already present
+    if [ "${TDX_IMX_HAB_CST_HSM}" = 1 ]; then
+        case " ${TDX_IMX_HAB_CST_ARGS} " in
+            *" -b pkcs11 "*) ;;
+            *) TDX_IMX_HAB_CST_ARGS="${TDX_IMX_HAB_CST_ARGS} -b pkcs11" ;;
+        esac
+    fi
 }
 
 set_template_file() {
@@ -142,11 +164,15 @@ generate_csf() {
     echo "Creating CSF file: ${image_csf}"
     cp "${DIR_SCRIPT}/${TEMPLATE_FILE}" "${image_csf}"
 
-    # Determine key index (use file name):
+    # Determine key index (use file name, except when HSM is enabled):
     local kidx
-    kidx=${TDX_IMX_HAB_CST_SRK_CERT##*/}
-    kidx=${kidx##SRK}
-    kidx=${kidx%%_*}
+    if [ "${TDX_IMX_HAB_CST_HSM}" = 1 ]; then
+        kidx=${TDX_IMX_HAB_CST_SRK_INDEX}
+    else
+        kidx=${TDX_IMX_HAB_CST_SRK_CERT##*/}
+        kidx=${kidx##SRK}
+        kidx=${kidx%%_*}
+    fi
     if [ "${#kidx}" != 1 ]; then
         echo "Certificate file name (defined by TDX_IMX_HAB_CST_SRK_CERT) does" \
              "not match expected pattern - could not determine SRK key index."
@@ -163,7 +189,9 @@ generate_csf() {
 
     # Determine whether or not the CA flag was set:
     local ca
-    if [ "${TDX_IMX_HAB_CST_SRK_CERT##*_ca_}" = "crt.pem" ]; then
+    if [ "${TDX_IMX_HAB_CST_HSM}" = 1 ]; then
+        ca=${TDX_IMX_HAB_CST_SRK_CA}
+    elif [ "${TDX_IMX_HAB_CST_SRK_CERT##*_ca_}" = "crt.pem" ]; then
         ca=1
     elif [ "${TDX_IMX_HAB_CST_SRK_CERT##*_usr_}" = "crt.pem" ]; then
         ca=0
