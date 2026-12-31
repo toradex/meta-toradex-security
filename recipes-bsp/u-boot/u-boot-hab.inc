@@ -154,6 +154,9 @@ imx6_imx7_sign_habv4() {
     TDX_IMX_HAB_CST_IMG_CERT="${TDX_IMX_HAB_CST_IMG_CERT}" \
     TDX_IMX_HAB_CST_BIN="${TDX_IMX_HAB_CST_BIN}" \
     TDX_IMX_HAB_CST_ARGS="${TDX_IMX_HAB_CST_ARGS}" \
+    TDX_IMX_HAB_CST_HSM="${TDX_SIGNED_HSM}" \
+    TDX_IMX_HAB_CST_SRK_CA="${TDX_IMX_HAB_CST_SRK_CA}" \
+    TDX_IMX_HAB_CST_SRK_INDEX="${TDX_IMX_HAB_CST_SRK_INDEX}" \
     CSF_INC_DCD="${csf_inc_dcd}" \
     IMXBOOT="${binary_to_mkcsf}" \
     HAB_LOG="${binary_to_mkcsf}.log" \
@@ -179,6 +182,9 @@ imx6_imx7_sign_habv4() {
         TDX_IMX_HAB_CST_IMG_CERT="${TDX_IMX_HAB_CST_IMG_CERT}" \
         TDX_IMX_HAB_CST_BIN="${TDX_IMX_HAB_CST_BIN}" \
         TDX_IMX_HAB_CST_ARGS="${TDX_IMX_HAB_CST_ARGS}" \
+        TDX_IMX_HAB_CST_HSM="${TDX_SIGNED_HSM}" \
+        TDX_IMX_HAB_CST_SRK_CA="${TDX_IMX_HAB_CST_SRK_CA}" \
+        TDX_IMX_HAB_CST_SRK_INDEX="${TDX_IMX_HAB_CST_SRK_INDEX}" \
         IMXBOOT="${SPL_BINARY}" \
         HAB_LOG="${SPL_BINARY}.log" \
         ${UNPACKDIR}/imx6_imx7_create_csf.sh -m "${soc}" -c "csf_SPL"
