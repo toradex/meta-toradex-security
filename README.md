@@ -70,6 +70,9 @@ This layer supports the following security features:
   - Support for running OP-TEE
 - Secure debug
   - Support for generating the artifacts required to enable authenticated JTAG and other secure debug modes provided by the SoC.
+- Kernel hardening
+  - Kernel module signing.
+  - Kernel lockdown.
 
 For more information on the available features, please check the corresponding documentation:
 
@@ -84,6 +87,7 @@ For more information on the available features, please check the corresponding d
 | [docs/README-secure-debug-sjc.md](docs/README-secure-debug-sjc.md) | Details on the secure debug implementation for NXP iMX6, iMX7 and iMX8 based SoMs |
 | [docs/README-secure-debug-ele.md](docs/README-secure-debug-ele.md) | Details on the secure debug implementation for NXP iMX9 based SoMs |
 | [docs/README-data-partition.md](docs/README-data-partition.md) | Documentation on how to create an additional partition for storing persistent data |
+| [docs/README-kernel-hardening.md](docs/README-kernel-hardening.md) | Documentation on kernel module signing and kernel lockdown |
 
 On Toradex SoMs, use this layer with the Toradex Embedded Linux BSP release based on the same Yocto release as this branch.
 

@@ -154,6 +154,10 @@ To address these limitations, `meta-toradex-security` also supports HSM-backed s
 
 For the more information on using an HSM to sign secure boot images, including the list of supported variables and usage examples, refer to [README-secure-boot-hsm.md](README-secure-boot-hsm.md).
 
+## Kernel module signing and lockdown
+
+Secure boot checks the kernel when it boots. Once it runs, root can still load unsigned modules or change the kernel through interfaces such as `/dev/mem`. Kernel module signing and lockdown close those paths. They're off by default, also with the signed classes, and enabling them together with secure boot is recommended. For details, refer to [README-kernel-hardening.md](README-kernel-hardening.md).
+
 ## Additional partition for persistent data
 
 When `tdxref-signed` is used to enable secure boot, the rootfs image is generated using the `dm-verity` kernel feature.
