@@ -1,7 +1,10 @@
-# Kernel module signing, for any kernel that requires linux-sec-features.inc.
-# Independent of the signing classes; see docs/README-kernel-hardening.md.
+# Kernel module signing and lockdown, for any kernel that requires
+# linux-sec-features.inc. Independent of the signing classes; see
+# docs/README-kernel-hardening.md.
 
-TDX_KERNEL_MODSIGN_ENABLE ?= "0"
+TDX_KERNEL_LOCKDOWN_ENABLE ?= "0"
+# Lockdown checks modules only through module signing, so it brings it along
+TDX_KERNEL_MODSIGN_ENABLE ?= "${TDX_KERNEL_LOCKDOWN_ENABLE}"
 
 # Module-signing key and certificate, in PEM; the key is the kernel's own,
 # not a UEFI db key. Development ones are generated when missing.
@@ -11,9 +14,14 @@ TDX_KERNEL_MODSIGN_CERT ?= "${TDX_KERNEL_MODSIGN_KEY_DIR}/modsign.crt"
 TDX_KERNEL_MODSIGN_GENERATE_KEY ?= "1"
 
 python __anonymous() {
-    for var in ("TDX_KERNEL_MODSIGN_ENABLE", "TDX_KERNEL_MODSIGN_GENERATE_KEY"):
+    for var in ("TDX_KERNEL_MODSIGN_ENABLE", "TDX_KERNEL_LOCKDOWN_ENABLE",
+                "TDX_KERNEL_MODSIGN_GENERATE_KEY"):
         if d.getVar(var) not in ("0", "1"):
             bb.fatal('%s must be "0" or "1"' % var)
+    if (d.getVar("TDX_KERNEL_LOCKDOWN_ENABLE") == "1" and
+            d.getVar("TDX_KERNEL_MODSIGN_ENABLE") != "1"):
+        bb.fatal('TDX_KERNEL_LOCKDOWN_ENABLE = "1" needs TDX_KERNEL_MODSIGN_ENABLE = "1": '
+                 'without module signing, the locked-down kernel loads any module')
 }
 
 def tdx_kernel_modsign_file_checksums(d):
