@@ -120,7 +120,11 @@ In these examples:
 - `type=cert` indicates that the referenced object is a certificate
 - `pin-value=...` provides the token PIN used to access the object
 
+> **Note:** Separate the URI attributes with `;`, as in the examples above. The `&` character is not supported in these variables.
+
 This configuration changes how CST locates the certificate objects. It does not change the role of each variable in the HAB/AHAB signing flow. The same variables still represent the SRK, CSF, IMG, or SGK certificates as in the filesystem-based setup; only the way they are referenced is different.
+
+> **Note:** The SRK index and the CA flag cannot be derived from a PKCS#11 URI. Set `TDX_IMX_HAB_CST_SRK_INDEX` and `TDX_IMX_HAB_CST_SRK_CA` to match the certificates in the token (both default to `1`). A mismatch may go unnoticed during the build and produce an image that a closed device refuses to boot. If the index is empty or out of range, the build fails, but the error message may refer to `TDX_IMX_HAB_CST_SRK_CERT` instead.
 
 For detailed instructions on building secure boot-enabled images for i.MX-based SoCs with HSM-backed keys, see the article [Secure Boot Image Signing for NXP i.MX with HSM-Backed Keys](https://developer.toradex.com/linux-bsp/os-development/security/secure-boot-with-hsm-backed-keys) on the Toradex Developer website.
 
